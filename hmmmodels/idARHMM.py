@@ -39,7 +39,7 @@ class IDARHMM(BaseModel):
         lagged_inputs = vmap(self.hmm.compute_lagged_inputs)(emissions)
         inputs = np.concatenate([external_inputs, lagged_inputs], axis=-1)
         print("lagged_inputs", lagged_inputs.shape, "external_inputs", external_inputs.shape, "inputs", inputs.shape)
-        self.learned_params, self.learned_lps = self.hmm.fit_em(init_params, props, emissions=emissions, inputs=inputs, num_iters=50)
+        self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, inputs)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.weights))
         print(f"\n--- {self.__class__.__name__} Training Finished --- (SUCCESS={self.fit_success})")
         print("self.learned_params", self.learned_params)

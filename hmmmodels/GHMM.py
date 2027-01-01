@@ -27,7 +27,7 @@ class GHMM(BaseModel):
         print(f'--- Begin fitting {self.__class__.__name__} (seed {self.seed})---')
         key = jr.PRNGKey(self.seed)
         init_params, props = self._initialize(key, emissions)
-        self.learned_params, self.learned_lps = self.hmm.fit_em(init_params, props, emissions=emissions, inputs=None, num_iters=50)
+        self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, None)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.transition_matrix))
         print(f"\n--- {self.__class__.__name__} Training Finished --- (SUCCESS={self.fit_success})")
         return

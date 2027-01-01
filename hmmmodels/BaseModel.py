@@ -48,8 +48,22 @@ def fit_em_converged(hmm, params, props, emissions, inputs=None, num_iters=50, v
 
 
 class BaseModel:
+    # EM settings shared by every HMM class (see fit_em_converged)
+    em_num_iters = 1000   # cap on EM iterations
+    em_tol = 1e-4         # stop once the log probability per time step rises by no more than this...
+    em_patience = 5       # ...over this many iterations
+
     def __init__(self, **kwargs):
         self.fit_success = False
+        self.fit_converged = None   # set by _fit_em; stays None for models not fit by EM
+
+    def _fit_em(self, init_params, props, emissions, inputs):
+        """Fit self.hmm by EM until it converges or reaches em_num_iters, and record which."""
+        params, lps = fit_em_converged(self.hmm, init_params, props, emissions, inputs,
+                                       num_iters=self.em_num_iters, tol=self.em_tol, patience=self.em_patience)
+        self.fit_converged = len(lps) < self.em_num_iters and bool(np.isfinite(lps[-1]))
+        print(f"EM {'converged' if self.fit_converged else 'did not converge'} after {len(lps)} iterations")
+        return params, lps
 
     def r2score(self, y_trues, y_preds):
         y_preds = np.concatenate(y_preds, axis=0)

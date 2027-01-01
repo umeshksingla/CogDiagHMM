@@ -344,6 +344,7 @@ def execute(model_config, savefig=False, display=False):
         'pca_observations': pca_observations,
         'learned_params': model.learned_params,
         'em_lps': model.learned_lps,
+        'em_converged': model.fit_converged,
         'll': model.get_data_logprob(observations_to_fit, inputs),
         'stim_onehotmapping': stim_onehotmapping,
         'resp_onehotmapping': resp_onehotmapping,
