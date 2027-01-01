@@ -2,7 +2,7 @@ from cogdiag.plotting.custom_task_plot_configs import get_plot_config
 from cogdiag.plotting.plots import plot_state_structure
 from cogdiag.utilities.io_utils import load_data
 
-from hmmmodels import IDGHMM, GHMM, DiagGHMM, SharedCovGHMM, IDSharedCovGHMM, Chance, ARHMM, IDLRHMM, LRHMM, IDARHMM, BaseModel
+from hmmmodels import IDGHMM, GHMM, DiagGHMM, IDDiagGHMM, SharedCovGHMM, IDSharedCovGHMM, Chance, ARHMM, IDLRHMM, LRHMM, IDARHMM, BaseModel
 from utilities.utils import reformat_categorical_seqs_hmm, fit_pca, extract_model_data, sanitize_state_machine_dict
 from utilities.io_utils import gen_folder_name, save_model_config, save_model_success, load_specific_path
 from plotting.plots import (plot_ll, plot_confusion_mtx, plot_normalized_confusion_mtx, plot_transition_matrix,
@@ -297,6 +297,8 @@ def execute(model_config, savefig=False, display=False):
         model = GHMM(num_states=N_STATES, emission_dim=N_OBS_DIM, seed=SEED, task_config=task_config)
     elif MODEL_NAME == 'DiagGHMM':
         model = DiagGHMM(num_states=N_STATES, emission_dim=N_OBS_DIM, seed=SEED, task_config=task_config)
+    elif MODEL_NAME == 'IDDiagGHMM':
+        model = IDDiagGHMM(num_states=N_STATES, input_dim=N_INPUTS, emission_dim=N_OBS_DIM, seed=SEED, task_config=task_config)
     elif MODEL_NAME == 'SharedCovGHMM':
         model = SharedCovGHMM(num_states=N_STATES, emission_dim=N_OBS_DIM, seed=SEED, task_config=task_config)
     elif MODEL_NAME == 'IDSharedCovGHMM':
