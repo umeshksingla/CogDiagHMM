@@ -283,7 +283,7 @@ def execute(model_config, savefig=False, display=False):
 
     inputs, stim_seqs, resp_seqs, true_states, observations, pca_observations, task_config, cumulative_variance, stim_onehotmapping, resp_onehotmapping = preprocess(model_config)
 
-    observations_to_fit = observations
+    observations_to_fit = pca_observations
 
     N_INPUTS = inputs.shape[-1]
     N_OBS_DIM = observations_to_fit.shape[-1]
