@@ -34,7 +34,7 @@ class LRHMM(BaseModel):
         init_params, props = self.hmm.initialize(key=key,
                                                  # method='kmeans', emissions=emissions
                                                  )
-        self.learned_params, self.learned_lps = self.hmm.fit_em(init_params, props, emissions=emissions, inputs=inputs, num_iters=50)
+        self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, inputs)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.transition_matrix))
         print(f"\n--- {self.__class__.__name__} Training Finished --- (SUCCESS={self.fit_success})")
         return

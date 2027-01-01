@@ -28,7 +28,7 @@ class IDDiagGHMM(IDGHMM):
                                                  emission_means=dghmm.learned_params.emissions.means,
                                                  emission_scale_diags=dghmm.learned_params.emissions.scale_diags,
                                                  )
-        self.learned_params, self.learned_lps = self.hmm.fit_em(init_params, props, emissions=emissions, inputs=inputs, num_iters=50)
+        self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, inputs)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.weights))
         print(f"\n--- {self.__class__.__name__} Training Finished --- (SUCCESS={self.fit_success})")
         return
