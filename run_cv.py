@@ -9,10 +9,10 @@ overall_start_time = time.time()
 
 for task, ns in [
     ('hierarchicalcue', [7]),
-    ('countingfinite', [6, 5, 7]),
-    ('ordered', [5, 4, 6]),
-    ('cyclicfwd', [4, 3, 5]),
-    ('nback', [8, 4]),
+    ('countingfinite', [6]),
+    ('ordered', [5]),
+    ('cyclicfwd', [4]),
+    ('nback', [8]),
     ('parity', [2])]:
 
     # data_path = get_rnn_data(task + 'task')
