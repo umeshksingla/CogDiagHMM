@@ -3,3 +3,6 @@ wonderwords
 matplotlib
 cogdiag @ git+https://github.com/umeshksingla/cogdiag.git@main
 scikit-learn
+pandas
+seaborn
+networkx
