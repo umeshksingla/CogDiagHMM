@@ -14,8 +14,7 @@ def fit_em_converged(hmm, params, props, emissions, inputs=None, num_iters=50, v
     """Run EM on a dynamax model like hmm.fit_em, but stop once it has converged.
 
     With tol set, stops when the log probability per time step has not risen by more than
-    tol over `patience` iterations. A NaN never counts as a rise, so a diverging fit stops the
-    same way and ends with NaN parameters. With tol=None, runs all num_iters iterations.
+    tol over `patience` iterations. With tol=None, runs all num_iters iterations.
 
     Returns the parameters after the last M-step and the log probabilities, each for the
     parameters going into that iteration's M-step, as hmm.fit_em does.
