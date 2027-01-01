@@ -18,7 +18,7 @@ for task, ns in [
     # data_path = get_rnn_data(task + 'task')
     data_path = get_nonrnn_data(task + 'task')
 
-    for mname in ['Chance', 'LRHMM', 'IDLRHMM', 'GHMM', 'IDGHMM', 'DiagGHMM', 'ARHMM', 'IDARHMM']:
+    for mname in ['Chance', 'LRHMM', 'IDLRHMM', 'GHMM', 'IDGHMM', 'DiagGHMM', 'ARHMM', 'IDARHMM', 'SharedCovGHMM', 'IDSharedCovGHMM', 'IDDiagGHMM']:
         for _ in range(10):
             for n_states in ns:
                 mc = {
