@@ -2,23 +2,21 @@ import sys
 import time
 import numpy as np
 
-from cogdiag.utilities.io_utils import get_rnn_data
+from cogdiag.utilities.io_utils import get_rnn_data, get_nonrnn_data
 from run import execute
 
 overall_start_time = time.time()
-
-task = 'hierarchicalcue'
-# data_path = f'/Users/usingla/research/cogdiagdata/{task}task_may4.pkl'
-
 
 for task, ns in [
     ('hierarchicalcue', [7]),
     ('countingfinite', [6, 5, 7]),
     ('ordered', [5, 4, 6]),
     ('cyclicfwd', [4, 3, 5]),
-    ('nback', [8, 4])][:1]:
+    ('nback', [8, 4]),
+    ('parity', [2])]:
 
-    data_path = get_rnn_data(task + 'task')
+    # data_path = get_rnn_data(task + 'task')
+    data_path = get_nonrnn_data(task + 'task')
 
     for mname in ['Chance', 'LRHMM', 'IDLRHMM', 'GHMM', 'IDGHMM', 'DiagGHMM', 'ARHMM', 'IDARHMM'][1:2]:
         for _ in range(1):
