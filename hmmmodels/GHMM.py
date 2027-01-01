@@ -26,13 +26,17 @@ class GHMM(BaseModel):
     def fit(self, emissions, inputs, true_states=None):
         print(f'--- Begin fitting {self.__class__.__name__} (seed {self.seed})---')
         key = jr.PRNGKey(self.seed)
-        init_params, props = self.hmm.initialize(key=key,
-                                                 #method='kmeans', emissions=emissions
-                                                 )
+        init_params, props = self._initialize(key, emissions)
         self.learned_params, self.learned_lps = self.hmm.fit_em(init_params, props, emissions=emissions, inputs=None, num_iters=50)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.transition_matrix))
         print(f"\n--- {self.__class__.__name__} Training Finished --- (SUCCESS={self.fit_success})")
         return
+
+    def _initialize(self, key, emissions):
+        """Starting parameters for EM. Subclasses can override this, e.g. to start from k-means."""
+        return self.hmm.initialize(key=key,
+                                   #method='kmeans', emissions=emissions
+                                   )
 
     def predict_soft(self, emissions, inputs, probs_type):
         """Soft predictions
