@@ -1,4 +1,4 @@
 dynamax @ git+https://github.com/umeshksingla/dynamax.git@main_me
 wonderwords
 matplotlib
-cogdiag
+cogdiag @ git+https://github.com/umeshksingla/cogdiag.git@main
