@@ -9,10 +9,7 @@ def get_chance_logprob(y):
     cov = jnp.cov(y.T)
     cov = jnp.atleast_2d(cov)
     model = tfd.MultivariateNormalFullCovariance(loc=mu, covariance_matrix=cov)
-    p = model.prob(y)
-    p = jnp.maximum(p, 1e-15)
-    log_Y_given_mvn = jnp.sum(jnp.log(p))
-    lp = log_Y_given_mvn.sum()
+    lp = model.log_prob(y).sum()  # in log space: flooring each frame's density at 1e-15 capped its log density at -34.5
     return lp
 
 
