@@ -91,7 +91,11 @@ class BaseModel:
     @staticmethod
     def load(checkpoint):
         from . import MODEL_REGISTRY
-        model_cls = MODEL_REGISTRY[checkpoint["model_class"]]
+        if checkpoint["model_class"] in MODEL_REGISTRY:
+            model_cls = MODEL_REGISTRY[checkpoint["model_class"]]
+        else:  # models outside hmmmodels; imported only when needed, since they need dynamax's SLDS
+            from ldsmodels import MODEL_REGISTRY as LDS_MODEL_REGISTRY
+            model_cls = LDS_MODEL_REGISTRY[checkpoint["model_class"]]
         model = model_cls(**checkpoint["model_kwargs"])
         model.learned_params = checkpoint["learned_params"]
         model.learned_lps = checkpoint["learned_lps"]
