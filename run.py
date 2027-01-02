@@ -156,7 +156,11 @@ def make_plots(model_path, savefig=False, display=True):
     return
 
 
-def analyze(model_path):
+def analyze(model_path, gen_fig=False, display=False):
+    """Compute a saved fit's predictions, state probabilities and recovered states, and save them.
+
+    With gen_fig, also make and save its figures (make_plots); with display, show them.
+    """
 
     # Load basic model pkl
     model_ckp_basic = joblib.load(os.path.join(model_path, 'model_ckp_basic.pkl'))
@@ -168,8 +172,8 @@ def analyze(model_path):
 
     inputs = model_ckp_basic['inputs']
     true_states = model_ckp_basic['true_states']
-    # observations = model_ckp_basic['pca_observations']
-    observations = model_ckp_basic['observations']
+    observations = model_ckp_basic['pca_observations']
+    # observations = model_ckp_basic['observations']
 
     predicted_observations_predicted = model.predict_soft(observations, inputs, probs_type='predicted')  # With Inputs
     predicted_observations_smoothed = model.predict_soft(observations, inputs, probs_type='smoothed')  # With Inputs
@@ -238,6 +242,10 @@ def analyze(model_path):
     joblib.dump(model_ckp, os.path.join(model_path, "model_ckp.pkl"))
     with open(os.path.join(model_path, 'model_json.json'), 'w') as f: json.dump(model_json, f, indent=4)
     print('Saved model at:', model_path)
+    if gen_fig or display:
+        print('Plotting...')
+        make_plots(model_path, savefig=gen_fig, display=display)
+        print('Finished plots.')
     return
 
 
@@ -317,8 +325,8 @@ def execute(model_config, savefig=False, display=False):
         raise ValueError(f'Model name "{MODEL_NAME}" not recognized')
     print(model.__class__.__name__)
 
-    # Create dump dir
-    MODEL_PATH = os.path.join(PATH, f"{MODEL_NAME}_{N_STATES}", gen_folder_name())
+    # Create dump dir: model_config's folder_name if it has one (e.g. one folder per seed), else a new timestamped one
+    MODEL_PATH = os.path.join(PATH, f"{MODEL_NAME}_{N_STATES}", model_config.get('folder_name') or gen_folder_name())
     os.makedirs(MODEL_PATH, exist_ok=True)
     save_model_config(model_config, MODEL_PATH)
     print('Save at:', MODEL_PATH)
@@ -351,11 +359,7 @@ def execute(model_config, savefig=False, display=False):
     }
     joblib.dump(model_ckp_basic, os.path.join(MODEL_PATH, 'model_ckp_basic.pkl'))
     if model.fit_success:
-        analyze(MODEL_PATH)
-        print('Plotting...')
-        if savefig or display:
-            make_plots(MODEL_PATH, savefig=savefig, display=display)
-        print('Finished plots.')
+        analyze(MODEL_PATH, gen_fig=savefig, display=display)
     else:
         print('Model not fit.')
     return
