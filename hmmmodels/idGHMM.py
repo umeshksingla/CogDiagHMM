@@ -10,7 +10,6 @@ from jax import vmap
 import tensorflow_probability.substrates.jax.distributions as tfd
 
 from dynamax.hidden_markov_model.models.input_driven_gaussian_hmm import InputDrivenGaussianHMM
-from hmmmodels.GHMM import GHMM
 
 
 class IDGHMM(BaseModel):
@@ -30,21 +29,15 @@ class IDGHMM(BaseModel):
     def fit(self, emissions, inputs, true_states=None):
         print(f'--- Begin fitting {self.__class__.__name__} ---')
         key = jr.PRNGKey(self.seed)
-
-        ghmm = GHMM(self.num_states, self.emission_dim, self.seed)
-        ghmm.fit(emissions, inputs, true_states)
-
-        ghmm_emission_means = ghmm.learned_params.emissions.means
-        ghmm_emission_covs = ghmm.learned_params.emissions.covs
-
-        init_params, props = self.hmm.initialize(key=key,
-                                                 emission_means=ghmm_emission_means,
-                                                 emission_covariances=ghmm_emission_covs,
-                                                 )
+        init_params, props = self._initialize(key, emissions)
         self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, inputs)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.weights))
         print(f"\n--- {self.__class__.__name__} Training Finished --- (SUCCESS={self.fit_success})")
         return
+
+    def _initialize(self, key, emissions):
+        """Random starting parameters for EM, drawn as GHMM draws its own. Subclasses can override this."""
+        return self.hmm.initialize(key=key)
 
     # def __getstate__(self):
     #     state = self.__dict__.copy()
