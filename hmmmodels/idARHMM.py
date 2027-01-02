@@ -37,7 +37,7 @@ class IDARHMM(BaseModel):
                                                  )
         print("emissions", emissions.shape, "self.num_lags", self.num_lags, "external_inputs", external_inputs.shape,)
         lagged_inputs = vmap(self.hmm.compute_lagged_inputs)(emissions)
-        inputs = np.concatenate([external_inputs, lagged_inputs], axis=-1)
+        inputs = np.concatenate([lagged_inputs, external_inputs], axis=-1)
         print("lagged_inputs", lagged_inputs.shape, "external_inputs", external_inputs.shape, "inputs", inputs.shape)
         self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, inputs)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.weights))
@@ -55,7 +55,7 @@ class IDARHMM(BaseModel):
         K = self.hmm.num_states
 
         lagged_inputs = vmap(self.hmm.compute_lagged_inputs)(emissions)
-        inputs = np.concatenate([external_inputs, lagged_inputs], axis=-1)
+        inputs = np.concatenate([lagged_inputs, external_inputs], axis=-1)
 
         y_preds = []
         for btch in range(len(emissions)):
@@ -76,7 +76,7 @@ class IDARHMM(BaseModel):
         z_probs_smoothed = []
         z_probs_filtered = []
         lagged_inputs = vmap(self.hmm.compute_lagged_inputs)(emissions)
-        inputs = np.concatenate([external_inputs, lagged_inputs], axis=-1)
+        inputs = np.concatenate([lagged_inputs, external_inputs], axis=-1)
         for btch in range(len(emissions)):
             post = self.hmm.smoother(self.learned_params, emissions[btch], inputs[btch])
             z_probs_predicted.append(post.predicted_probs)
@@ -86,7 +86,7 @@ class IDARHMM(BaseModel):
 
     def viterbi_state_seq(self, emissions, external_inputs):
         lagged_inputs = vmap(self.hmm.compute_lagged_inputs)(emissions)
-        inputs = np.concatenate([external_inputs, lagged_inputs], axis=-1)
+        inputs = np.concatenate([lagged_inputs, external_inputs], axis=-1)
         z_seqs = []
         for btch in range(len(emissions)):
             y_true = emissions[btch]  # shape: (T, D)
@@ -98,6 +98,6 @@ class IDARHMM(BaseModel):
     def get_data_logprob(self, emissions, external_inputs):
         """Evaluate the log probability of the data under the given model and model parameters"""
         lagged_inputs = vmap(self.hmm.compute_lagged_inputs)(emissions)
-        inputs = np.concatenate([external_inputs, lagged_inputs], axis=-1)
+        inputs = np.concatenate([lagged_inputs, external_inputs], axis=-1)
         lp = np.sum([self.hmm.marginal_log_prob(self.learned_params, e, i) for e, i in zip(emissions, inputs)])
         return lp.item()
