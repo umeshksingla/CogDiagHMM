@@ -20,12 +20,6 @@ class Chance(BaseModel):
         self.learned_lps = None
         super().__init__()
 
-    @property
-    def model(self):
-        """The fitted Gaussian, built from learned_params, so it also exists on a model loaded from a checkpoint."""
-        return tfd.MultivariateNormalFullCovariance(loc=self.learned_params['mu'],
-                                                    covariance_matrix=jnp.atleast_2d(self.learned_params['cov']))
-
     def fit(self, emissions, inputs, true_states=None):
         y = np.concatenate(emissions, axis=0)
         mu = jnp.mean(y, axis=0)
@@ -50,6 +44,8 @@ class Chance(BaseModel):
     def get_data_logprob(self, emissions, inputs):
         """Log probability of the data under the fitted chance model (fit's mean and covariance), so that
         training and held-out data are scored by the same chance model."""
-        chance_lp = self.model.log_prob(np.concatenate(emissions, axis=0)).sum()
+        model = tfd.MultivariateNormalFullCovariance(loc=self.learned_params['mu'],
+                                                     covariance_matrix=jnp.atleast_2d(self.learned_params['cov']))
+        chance_lp = model.log_prob(np.concatenate(emissions, axis=0)).sum()
         print("chance lp", chance_lp)
         return chance_lp
