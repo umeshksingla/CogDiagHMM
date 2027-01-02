@@ -11,7 +11,6 @@ from dynamax.hidden_markov_model.inference import _condition_on
 import tensorflow_probability.substrates.jax.distributions as tfd
 
 from dynamax.hidden_markov_model.models.inputdriven_linreg_hmm import InputDrivenLinearRegressionHMM
-from hmmmodels.LRHMM import LRHMM
 
 
 class IDLRHMM(BaseModel):
@@ -31,18 +30,7 @@ class IDLRHMM(BaseModel):
     def fit(self, emissions, inputs, true_states=None):
         print(f'--- Begin fitting {self.__class__.__name__} ---')
         key = jr.PRNGKey(self.seed)
-
-        lrhmm = LRHMM(self.num_states, self.input_dim, self.emission_dim, self.seed)
-        lrhmm.fit(emissions, inputs, true_states)
-        W = lrhmm.learned_params.emissions.weights
-        b = lrhmm.learned_params.emissions.biases
-        W = W + np.random.random(W.shape) * 1e-4
-        b = b + np.random.random(b.shape) * 1e-4
-
-        init_params, props = self.hmm.initialize(key=key,
-                                                 emission_weights=W,
-                                                 emission_biases=b
-                                                 )
+        init_params, props = self.hmm.initialize(key=key)  # a random start, drawn as LRHMM draws its own
         self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, inputs)
         self.fit_success = ~np.any(np.isnan(self.learned_params.transitions.weights))
         print(f"\n--- {self.__class__.__name__} Training Finished --- (SUCCESS={self.fit_success})")
