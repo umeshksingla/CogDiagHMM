@@ -4,15 +4,6 @@ import jax.numpy as jnp
 from hmmmodels.BaseModel import BaseModel
 
 
-def get_chance_logprob(y):
-    mu = jnp.mean(y, axis=0)
-    cov = jnp.cov(y.T)
-    cov = jnp.atleast_2d(cov)
-    model = tfd.MultivariateNormalFullCovariance(loc=mu, covariance_matrix=cov)
-    lp = model.log_prob(y).sum()  # in log space: flooring each frame's density at 1e-15 capped its log density at -34.5
-    return lp
-
-
 class Chance(BaseModel):
 
     prefix = 'chance'
@@ -51,8 +42,12 @@ class Chance(BaseModel):
         y_preds = y_preds.reshape(inputs.shape[0], -1, self.emission_dim)
         return y_preds
 
-    @staticmethod
-    def get_data_logprob(emissions, inputs):
-        chance_lp = get_chance_logprob(np.concatenate(emissions, axis=0))
+    def get_data_logprob(self, emissions, inputs):
+        """Log probability of the data under the fitted chance model (fit's mean and covariance), so that
+        training and held-out data are scored by the same chance model."""
+        y = np.concatenate(emissions, axis=0)
+        model = tfd.MultivariateNormalFullCovariance(loc=self.learned_params['mu'],
+                                                     covariance_matrix=jnp.atleast_2d(self.learned_params['cov']))
+        chance_lp = model.log_prob(y).sum()
         print("chance lp", chance_lp)
         return chance_lp
