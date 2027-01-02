@@ -37,7 +37,6 @@ class IDARHMM(BaseModel):
                                                  )
         print("emissions", emissions.shape, "self.num_lags", self.num_lags, "external_inputs", external_inputs.shape,)
         lagged_inputs = vmap(self.hmm.compute_lagged_inputs)(emissions)
-        # Lagged activity first: the fork's ID-ARHMM starts its AR weights on the first emission_dim inputs.
         inputs = np.concatenate([lagged_inputs, external_inputs], axis=-1)
         print("lagged_inputs", lagged_inputs.shape, "external_inputs", external_inputs.shape, "inputs", inputs.shape)
         self.learned_params, self.learned_lps = self._fit_em(init_params, props, emissions, inputs)
